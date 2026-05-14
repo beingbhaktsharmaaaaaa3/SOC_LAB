@@ -91,147 +91,19 @@ Click **"Open Investigation →"** after any analysis to get:
 
 ## 🚀 Quick Start
 
-### Option 1 — Use Directly in Claude.ai (Recommended)
-
-1. Go to [claude.ai](https://claude.ai)
-2. Start a new conversation
-3. Paste the full HTML source code
-4. The tool runs directly in the chat — no setup needed
-
-> ⚠️ **Note:** When running inside Claude.ai, the Anthropic API proxy handles authentication securely. No API key is exposed.
-
----
+### Option 1 — Download the .html file and run it directly
 
 ### Option 2 — Run Locally with Backend (Secure)
 
 > **This is the recommended approach for sharing with others or hosting.**  
 > Running the HTML file directly exposes your API key in the browser. Always use a backend proxy.
 
-#### Prerequisites
-- [Node.js](https://nodejs.org/) v18+
-- An [Anthropic API Key](https://console.anthropic.com/)
-
-#### Step 1 — Clone the repo
-
-```bash
-git clone https://github.com/YOUR_USERNAME/sentinel-soc-lab.git
-cd sentinel-soc-lab
-```
-
-#### Step 2 — Set up the backend
-
-```bash
-cd backend
-npm install
-```
-
-Create a `.env` file:
-
-```env
-ANTHROPIC_API_KEY=sk-ant-your-key-here
-PORT=3001
-```
-
-Start the server:
-
-```bash
-node server.js
-```
-
-#### Step 3 — Open the frontend
-
-```bash
-# From project root
-open index.html
-# or just double-click index.html in your file explorer
-```
-
-The frontend calls `http://localhost:3001/analyze` — your API key stays on the server.
-
----
 
 ### Option 3 — Docker (Coming Soon)
 
 ```bash
 docker-compose up
 ```
-
----
-
-## 📁 Project Structure
-
-```
-sentinel-soc-lab/
-├── index.html              # Main frontend (single file app)
-├── README.md               # This file
-├── backend/
-│   ├── server.js           # Node.js proxy server
-│   ├── package.json
-│   └── .env.example        # Copy to .env and add your key
-├── samples/
-│   ├── network-logs.txt    # Sample firewall logs
-│   ├── event-logs.txt      # Sample Windows event logs
-│   └── hashes.txt          # Sample file hashes
-└── screenshots/
-    └── dashboard.png
-```
-
----
-
-## 🔧 Backend Setup (Node.js Example)
-
-```js
-// backend/server.js
-const express = require('express');
-const cors = require('cors');
-require('dotenv').config();
-
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-app.post('/analyze', async (req, res) => {
-  const { system, content } = req.body;
-  try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system,
-        messages: [{ role: 'user', content }]
-      })
-    });
-    const data = await response.json();
-    res.json(data);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.listen(process.env.PORT || 3001, () =>
-  console.log(`SENTINEL backend running on port ${process.env.PORT || 3001}`)
-);
-```
-
-```json
-// backend/package.json
-{
-  "name": "sentinel-backend",
-  "version": "1.0.0",
-  "dependencies": {
-    "express": "^4.18.2",
-    "cors": "^2.8.5",
-    "dotenv": "^16.0.3"
-  }
-}
-```
-
 ---
 
 ## 🧪 Sample Data
